@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Parçacıklı Kalp</title>
+<style>
+    body {
+        margin: 0;
+        background: black;
+        overflow: hidden;
+    }
+    canvas {
+        display: block;
+    }
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const particles = [];
+const particleCount = 25500; // 25.500 parçacık
+const heartPoints = [];
+
+// Kalp şekli noktaları
+function createHeartShape() {
+    for (let angle = 0; angle < Math.PI * 2; angle += 0.02) {
+        const x = 16 * Math.pow(Math.sin(angle), 3);
+        const y = 13 * Math.cos(angle) - 5 * Math.cos(2 * angle) - 2 * Math.cos(3 * angle) - Math.cos(4 * angle);
+        heartPoints.push({ 
+            x: x * 15 + canvas.width / 2, 
+            y: -y * 15 + canvas.height / 2 
+        });
+    }
+}
+
+// Parçacık sınıfı
+class Particle {
+    constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = 2;
+        this.color = 'red';
+        this.target = heartPoints[Math.floor(Math.random() * heartPoints.length)];
+        this.speed = 0.01 + Math.random() * 0.015; // yavaş toplama
+    }
+    update() {
+        this.x += (this.target.x - this.x) * this.speed;
+        this.y += (this.target.y - this.y) * this.speed;
+    }
+    draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+    }
+}
+
+function init() {
+    createHeartShape();
+    for (let i = 0; i < particleCount; i++) {
+        particles.push(new Particle());
+    }
+}
+
+function animate() {
+    // Tam temizlemek yerine yarı saydam siyah ile boyayarak iz efekti
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    for (let particle of particles) {
+        particle.update();
+        particle.draw();
+    }
+    requestAnimationFrame(animate);
+}
+
+init();
+animate();
+</script>
+</body>
+</html>
